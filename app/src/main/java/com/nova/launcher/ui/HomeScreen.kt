@@ -3,6 +3,8 @@ package com.nova.launcher.ui
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -20,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -64,6 +67,26 @@ fun HomeScreen(
     Scaffold(containerColor = NovaBackground) { padding ->
         Column(
             modifier = Modifier.fillMaxSize()
+                .pointerInput(onOpenApps, onOpenAcademy, onOpenSettings) {
+                    var distance = 0f
+                    detectVerticalDragGestures(
+                        onDragEnd = { if (distance < -90f) onOpenApps(); distance = 0f },
+                        onDragCancel = { distance = 0f },
+                        onVerticalDrag = { _, amount -> distance += amount }
+                    )
+                }
+                .pointerInput(onOpenApps, onOpenAcademy) {
+                    var distance = 0f
+                    detectHorizontalDragGestures(
+                        onDragEnd = {
+                            if (distance < -90f) onOpenApps()
+                            if (distance > 90f) onOpenAcademy()
+                            distance = 0f
+                        },
+                        onDragCancel = { distance = 0f },
+                        onHorizontalDrag = { _, amount -> distance += amount }
+                    )
+                }
                 .background(Brush.verticalGradient(listOf(NovaBackground, androidx.compose.ui.graphics.Color(0xFF0A1420), NovaBackground)))
                 .padding(padding)
                 .padding(horizontal = 20.dp, vertical = 22.dp),
@@ -83,6 +106,7 @@ fun HomeScreen(
                 Text(today.uppercase(), color = NovaMuted, fontSize = 10.sp, letterSpacing = 1.4.sp)
                 Text(now.format(DateTimeFormatter.ofPattern("HH:mm")), color = NovaText, fontSize = 66.sp, fontWeight = FontWeight.ExtraLight, letterSpacing = (-3).sp)
                 Text("YOUR WORLD. YOUR CONTROL.", color = NovaCyan, fontSize = 9.sp, letterSpacing = 2.sp)
+                Text("SWIPE UP: APPS   ·   SWIPE RIGHT: ACADEMY", color = NovaMuted, fontSize = 8.sp, letterSpacing = 0.7.sp)
             }
 
             AcademyEntryCard(onClick = onOpenAcademy)
