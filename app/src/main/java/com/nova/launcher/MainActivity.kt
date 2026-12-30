@@ -11,35 +11,46 @@ import com.nova.launcher.ui.AcademyScreen
 import com.nova.launcher.ui.AppDrawerScreen
 import com.nova.launcher.ui.HomeScreen
 import com.nova.launcher.ui.NovaTheme
+import com.nova.launcher.ui.SettingsScreen
 
-private enum class Destination { HOME, APPS, ACADEMY }
+private enum class Destination { HOME, APPS, ACADEMY, SETTINGS }
 
 class MainActivity : ComponentActivity() {
+    private var apps by mutableStateOf<List<LaunchableApp>>(emptyList())
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-
+        apps = loadLaunchableApps()
         setContent {
             NovaTheme {
                 var destination by remember { mutableStateOf(Destination.HOME) }
-                val apps = remember { loadLaunchableApps() }
-
                 when (destination) {
                     Destination.HOME -> HomeScreen(
+                        apps = apps,
                         onOpenApps = { destination = Destination.APPS },
-                        onOpenAcademy = { destination = Destination.ACADEMY }
+                        onOpenAcademy = { destination = Destination.ACADEMY },
+                        onOpenSettings = { destination = Destination.SETTINGS },
+                        onLaunch = ::launchApp
                     )
                     Destination.APPS -> AppDrawerScreen(
                         apps = apps,
                         onBack = { destination = Destination.HOME },
                         onLaunch = ::launchApp
                     )
-                    Destination.ACADEMY -> AcademyScreen(
-                        onBack = { destination = Destination.HOME }
+                    Destination.ACADEMY -> AcademyScreen(onBack = { destination = Destination.HOME })
+                    Destination.SETTINGS -> SettingsScreen(
+                        onBack = { destination = Destination.HOME },
+                        onOpenApps = { destination = Destination.APPS }
                     )
                 }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (apps.isNotEmpty()) apps = loadLaunchableApps()
     }
 
     private fun loadLaunchableApps(): List<LaunchableApp> {
@@ -48,11 +59,7 @@ class MainActivity : ComponentActivity() {
             .mapNotNull { info ->
                 val packageName = info.activityInfo.packageName
                 if (packageName == this.packageName) return@mapNotNull null
-                LaunchableApp(
-                    label = info.loadLabel(packageManager).toString(),
-                    packageName = packageName,
-                    icon = info.loadIcon(packageManager)
-                )
+                LaunchableApp(info.loadLabel(packageManager).toString(), packageName, info.loadIcon(packageManager))
             }
             .distinctBy { it.packageName }
             .sortedBy { it.label.lowercase() }
