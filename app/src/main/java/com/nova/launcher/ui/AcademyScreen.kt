@@ -4,8 +4,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Brain
-import androidx.compose.material.icons.outlined.Target
+import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -40,12 +40,12 @@ fun AcademyScreen(onBack: () -> Unit) {
         }
 
         AcademyPanel(
-            icon = { Icon(Icons.Outlined.Brain, contentDescription = null, tint = Color(0xFF49E3E8)) },
+            icon = { Icon(Icons.Outlined.Lightbulb, contentDescription = null, tint = Color(0xFF49E3E8)) },
             title = "KNOWLEDGE ARCHITECTURE",
             description = "Your subjects, topics and connected concepts."
         )
         AcademyPanel(
-            icon = { Icon(Icons.Outlined.Target, contentDescription = null, tint = Color(0xFF49E3E8)) },
+            icon = { Icon(Icons.Outlined.Flag, contentDescription = null, tint = Color(0xFF49E3E8)) },
             title = "MASTERY ENGINE",
             description = "Build understanding through retrieval and problem solving."
         )
