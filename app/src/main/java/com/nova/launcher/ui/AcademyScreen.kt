@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 
 private enum class AcademyTab{OVERVIEW,KNOWLEDGE,RECALL,MISTAKES,PROGRESS}
 @Composable fun AcademyScreen(onBack:()->Unit){
- val dao=remember{AcademyDatabase.get(LocalContext.current).dao()};val scope=rememberCoroutineScope()
+ val context=LocalContext.current;val dao=remember{AcademyDatabase.get(context).dao()};val scope=rememberCoroutineScope()
  val subjects by dao.subjects().collectAsState(emptyList());val mistakes by dao.mistakes().collectAsState(emptyList())
  val due by dao.dueCards().collectAsState(emptyList());val attempts by dao.attemptCount().collectAsState(0);val correct by dao.correctCount().collectAsState(0)
  var tab by remember{mutableStateOf(AcademyTab.OVERVIEW)};var addSubject by remember{mutableStateOf(false)};var addMistake by remember{mutableStateOf(false)}
