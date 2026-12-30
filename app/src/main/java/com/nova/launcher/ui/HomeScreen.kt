@@ -41,11 +41,13 @@ fun HomeScreen(
 ) {
     var now by remember { mutableStateOf(LocalTime.now()) }
     var favourites by remember { mutableStateOf(emptySet<String>()) }
+    var columns by remember { mutableIntStateOf(4) }
     val context = androidx.compose.ui.platform.LocalContext.current
     val preferences = remember { context.getSharedPreferences("nova_home", android.content.Context.MODE_PRIVATE) }
 
     LaunchedEffect(Unit) {
         favourites = preferences.getStringSet("favourites", emptySet())?.toSet() ?: emptySet()
+        columns = preferences.getInt("home_columns", 4).coerceIn(3, 6)
         while (true) {
             now = LocalTime.now()
             delay(15_000)
@@ -90,7 +92,7 @@ fun HomeScreen(
                 Text("HOLD AN APP TO PIN / UNPIN", color = NovaMuted, fontSize = 8.sp)
             }
             LazyVerticalGrid(
-                columns = GridCells.Fixed(4),
+                columns = GridCells.Fixed(columns),
                 modifier = Modifier.weight(1f),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
